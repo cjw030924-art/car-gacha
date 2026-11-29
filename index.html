@@ -59,6 +59,13 @@ button:focus-visible{outline:2px solid var(--line);outline-offset:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{background:var(--panel);border:1px solid var(--line2);color:var(--ink);border-radius:999px;padding:6px 12px;font:700 13px var(--body);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--line);color:#151515;border-color:var(--line)}
+.chip small{font-size:11px;opacity:.75;margin-left:4px}
+.sers{margin-top:10px;padding:10px;border:1px dashed var(--line2);border-radius:12px}
+.shead{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin-top:12px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.shead:first-child{margin-top:0}
+.shead b{font-family:var(--display);font-weight:400;font-size:22px}
+.shead span{font-size:12px;color:var(--muted)}
+.shead .chip{margin-left:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .slot{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:8px;min-width:0;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
 .slot:hover{transform:translateY(-2px);border-color:var(--line)}
@@ -135,6 +142,7 @@ dialog.info::backdrop{background:#000b}
       <div class="chips" id="brands"></div>
       <div style="min-width:160px;flex:1;max-width:260px"><div class="bar"><i id="prog"></i></div></div>
     </div>
+    <div class="chips sers" id="sers" hidden></div>
     <div class="grid" id="grid" style="margin-top:12px"></div>
   </section>
 
@@ -387,17 +395,38 @@ $("b10").onclick=()=>{if(S.coins<1000)return;S.coins-=1000;const rs=[];for(let i
  showTen(rs);save();hud()};
 $("bfree").onclick=()=>{S.coins+=1000;save();hud();toast("코인 1000개를 충전했어요")};
 
-// 도감
-const BRANDS=[...new Set(CARS.map(c=>c.series))];let brand="전체";
+// 도감: 나라 칩 → (나라를 고르면) 시리즈 칩, 차는 시리즈별로 묶어서 보여 줌
+// 나라는 브랜드로 정함. 표에 없는 브랜드는 한국으로 침 (외국 차를 넣을 땐 여기에 브랜드를 추가)
+const CTY={KR:"한국"};
+const BRAND_CTY={};
+CARS.forEach(c=>c.cty=BRAND_CTY[c.brand]||"KR");
+let cty="ALL",ser="ALL";
+const cnt=L=>`${L.filter(c=>S.own[c.id]).length}/${L.length}`;
+const slot=c=>{const h=S.own[c.id];return `<button class="slot${h?"":" lock"}" data-car="${c.id}">${pic(c,!h)}
+  <div class="n">${h?esc(c.name):"???"}</div><div class="m"><span style="color:${gc(c.rar)};font-weight:800">${c.rar}</span><span>${h?c.year+"년 · ×"+h:esc(c.series)}</span></div></button>`};
+function dexList(){return CARS.filter(c=>(cty==="ALL"||c.cty===cty)&&(ser==="ALL"||c.series===ser))}
 function dex(){const own=Object.keys(S.own).length;$("prog").style.width=(own/CARS.length*100)+"%";
- $("brands").innerHTML=["전체",...BRANDS].map(b=>{const L=b==="전체"?CARS:CARS.filter(c=>c.series===b),h=L.filter(c=>S.own[c.id]).length;
-  return `<button class="chip" aria-pressed="${b===brand}" data-b="${esc(b)}">${esc(b)} ${h}/${L.length}</button>`}).join("");
- const list=CARS.filter(c=>brand==="전체"||c.series===brand);
- $("grid").innerHTML=list.map(c=>{const h=S.own[c.id];return `<button class="slot${h?"":" lock"}" data-car="${c.id}">${pic(c,!h)}
-  <div class="n">${h?esc(c.name):"???"}</div><div class="m"><span style="color:${gc(c.rar)};font-weight:800">${c.rar}</span><span>${h?c.year+"년 · ×"+h:esc(c.series)}</span></div></button>`}).join("")}
+ const ctys=[...new Set(CARS.map(c=>c.cty))];
+ $("brands").innerHTML=[["ALL","전체"],...ctys.map(k=>[k,CTY[k]||k])].map(([k,n])=>{const L=k==="ALL"?CARS:CARS.filter(c=>c.cty===k);
+  return `<button class="chip" aria-pressed="${k===cty}" data-c="${k}">${esc(n)}<small>${cnt(L)}</small></button>`}).join("");
+ // 시리즈 칩은 나라를 골랐을 때만 (목록 순서대로)
+ const sers=cty==="ALL"?[]:[...new Set(CARS.filter(c=>c.cty===cty).map(c=>c.series))];
+ if(!sers.includes(ser))ser="ALL";
+ $("sers").hidden=!sers.length;
+ $("sers").innerHTML=[["ALL","전체 시리즈"],...sers.map(s=>[s,s])].map(([k,n])=>{const L=CARS.filter(c=>c.cty===cty&&(k==="ALL"||c.series===k));
+  return `<button class="chip" aria-pressed="${k===ser}" data-s="${esc(k)}">${esc(n)}<small>${cnt(L)}</small></button>`}).join("");
+ const list=dexList();
+ if(cty==="ALL"){dexShown=list;$("grid").innerHTML=list.map(slot).join("");return}
+ // 나라 안에서는 시리즈마다 제목을 달고 연식 순으로
+ const groups=new Map();list.forEach(c=>{if(!groups.has(c.series))groups.set(c.series,[]);groups.get(c.series).push(c)});
+ groups.forEach(cs=>cs.sort((a,b)=>a.year-b.year));
+ dexShown=[...groups.values()].flat();
+ $("grid").innerHTML=[...groups].map(([s,cs])=>`<div class="shead"><b>${esc(s)}</b><span>${esc(cs[0].brand)} · ${cnt(cs)}대</span>${ser==="ALL"&&cs.length>1?`<button class="chip" data-s="${esc(s)}">이 시리즈만</button>`:""}</div>`+
+  cs.map(slot).join("")).join("")}
+let dexShown=CARS;
 // 도감 상세
 let infoList=[],infoI=0;
-function openInfo(id,list,at){infoList=list||CARS.filter(c=>brand==="전체"||c.series===brand);infoI=at!=null?at:infoList.findIndex(c=>c.id===id);showInfo();const d=$("info");if(!d.open)d.showModal()}
+function openInfo(id,list,at){infoList=list||dexShown;infoI=at!=null?at:infoList.findIndex(c=>c.id===id);showInfo();const d=$("info");if(!d.open)d.showModal()}
 function showInfo(){const c=infoList[infoI],h=S.own[c.id],d=$("info");d.style.setProperty("--g",gc(c.rar));
  d.innerHTML=`<div class="ph">${pic(c,!h)}<button class="x" id="ix" aria-label="닫기">×</button></div><div class="body">
  <span class="grade" style="background:${gc(c.rar)};align-self:flex-start">${c.rar} · ${GNAME[c.rar]}</span>
@@ -408,9 +437,10 @@ function showInfo(){const c=infoList[infoI],h=S.own[c.id],d=$("info");d.style.se
  $("ix").onclick=()=>d.close();$("ip").onclick=()=>{infoI--;showInfo()};$("in").onclick=()=>{infoI++;showInfo()}}
 $("info").addEventListener("click",e=>{if(e.target.id==="info")e.target.close()});
 document.addEventListener("keydown",e=>{if(!$("info").open)return;if(e.key==="ArrowLeft"&&infoI>0){infoI--;showInfo()}if(e.key==="ArrowRight"&&infoI<infoList.length-1){infoI++;showInfo()}});
-$("grid").onclick=e=>{const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car)};
+$("grid").onclick=e=>{const s=e.target.closest("[data-s]");if(s){ser=s.dataset.s;dex();return}const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car)};
 $("stage").onclick=e=>{const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car,lastPull,b.dataset.i!=null?+b.dataset.i:0)};
-$("brands").onclick=e=>{const b=e.target.closest("[data-b]");if(b){brand=b.dataset.b;dex()}};
+$("brands").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cty=b.dataset.c;ser="ALL";dex()}};
+$("sers").onclick=e=>{const b=e.target.closest("[data-s]");if(b){ser=b.dataset.s;dex()}};
 function tab(w){for(const k of["draw","dex","rank"]){$("t-"+k).setAttribute("aria-selected",k===w);$("p-"+k).hidden=k!==w}
  if(w==="dex")dex();if(w==="rank"&&window.refreshRank)refreshRank()}
 $("t-draw").onclick=()=>tab("draw");$("t-dex").onclick=()=>tab("dex");$("t-rank").onclick=()=>tab("rank");
