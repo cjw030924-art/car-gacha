@@ -379,7 +379,14 @@ KGM 더 뉴 티볼리|KGM|티볼리|2023|suv|R|tivoli-2023
 쌍용 코란도 C (C200)|쌍용|코란도|2011|suv|C|korando-c
 쌍용 코란도 스포츠 (Q150)|쌍용|코란도|2012|truck|C|korando-sports
 쌍용 뷰티풀 코란도 (C300)|쌍용|코란도|2019|suv|R|korando-c300
-KGM 더 뉴 코란도|KGM|코란도|2023|suv|R|korando-2023`;
+KGM 더 뉴 코란도|KGM|코란도|2023|suv|R|korando-2023
+현대 캐스퍼 (AX1)|현대|캐스퍼|2021|mini|R|casper-ax1
+현대 더 뉴 캐스퍼 (AX1)|현대|캐스퍼|2024|mini|R|casper-ax1-fl
+현대 캐스퍼 일렉트릭 (AX1)|현대|캐스퍼|2024|mini|SR|casper-ev
+기아 오피러스 (GH)|기아|오피러스|2003|sedan|R|opirus-gh
+기아 오피러스 프리미엄 (GH)|기아|오피러스|2006|sedan|R|opirus-premium
+기아 더 뉴 오피러스 (GH)|기아|오피러스|2009|sedan|R|opirus-gh-fl
+기아 오피러스 GH330 (GH)|기아|오피러스|2010|sedan|SR|opirus-gh330`;
 const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
 // 처음 출시 가격 (만원, 그 당시 최상위 트림 풀옵션 기준 대략값). 없는 차는 표시 안 함
 // 새 차를 넣을 때 "키:가격" 하나 추가
@@ -418,7 +425,8 @@ torres-j100:3500 torres-j100-fl:3700 torres-evx:5000 torres-hybrid:4000
 tivoli-x100:2350 tivoli-air:2700 tivoli-armour:2500 tivoli-very-new:2600 tivoli-2023:2800
 musso-fj:2500 musso-fj-fl:3000 musso-sports:2500 musso-khan:3800 musso-khan-fl:4300
 chairman-1:7000 chairman-new:7500 chairman-w:10500 chairman-h:6500 chairman-w-classic:11000
-korando-1:800 korando-kj:2000 korando-c:2900 korando-sports:3000 korando-c300:3200 korando-2023:3300`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
+korando-1:800 korando-kj:2000 korando-c:2900 korando-sports:3000 korando-c300:3200 korando-2023:3300
+casper-ax1:2100 casper-ax1-fl:2300 casper-ev:3200 opirus-gh:4800 opirus-premium:5000 opirus-gh-fl:5200 opirus-gh330:5500`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
 // 만원 → "약 1억 2,000만 원"
 const won=m=>{const e=Math.floor(m/10000),r=m%10000;return "약 "+(e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+" 원"};
 const WEIGHT={C:55,R:30,SR:12,SSR:3},REFUND={C:10,R:20,SR:60,SSR:200},GNAME={C:"커먼",R:"레어",SR:"슈퍼 레어",SSR:"스페셜 레어"};
