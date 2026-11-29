@@ -117,7 +117,7 @@ dialog.info::backdrop{background:#000b}
 <body>
 <div class="wrap">
   <header>
-    <div><h1>카 가챠 <span>차고</span></h1><div class="sub">국산 차를 뽑아 모아 보세요 · 지금 <span id="total">0</span>종</div></div>
+    <div><h1>카 가챠 <span>차고</span></h1><div class="sub">한국·독일 차를 뽑아 모아 보세요 · 지금 <span id="total">0</span>종</div></div>
     <div class="hud">
       <div class="pill"><small>코인</small><b id="coins">0</b></div>
       <div class="pill"><small>도감</small><b id="have">0</b><small>/ <span id="total2">0</span></small></div>
@@ -396,7 +396,17 @@ KGM 더 뉴 코란도|KGM|코란도|2023|suv|R|korando-2023
 기아 오피러스 GH330 (GH)|기아|오피러스|2010|sedan|SR|opirus-gh330
 기아 프라이드 (DA)|기아|프라이드|1987|hatch|SR|pride-da
 기아 뉴 프라이드 (JB)|기아|프라이드|2005|hatch|C|pride-jb
-기아 올 뉴 프라이드 (UB)|기아|프라이드|2011|hatch|C|pride-ub`;
+기아 올 뉴 프라이드 (UB)|기아|프라이드|2011|hatch|C|pride-ub
+BMW 1시리즈 5도어 (E87)|BMW|1시리즈|2004|hatch|C|bmw1-e87
+BMW 1시리즈 3도어 (E81)|BMW|1시리즈|2007|hatch|C|bmw1-e81
+BMW 1시리즈 쿠페 (E82)|BMW|1시리즈|2007|coupe|R|bmw1-e82
+BMW 1시리즈 컨버터블 (E88)|BMW|1시리즈|2008|coupe|R|bmw1-e88
+BMW 1시리즈 M 쿠페 (E82)|BMW|1시리즈|2011|coupe|SSR|bmw1-1m
+BMW 1시리즈 5도어 (F20)|BMW|1시리즈|2011|hatch|C|bmw1-f20
+BMW 1시리즈 3도어 (F21)|BMW|1시리즈|2012|hatch|C|bmw1-f21
+BMW 1시리즈 세단 (F52)|BMW|1시리즈|2017|sedan|R|bmw1-f52
+BMW 1시리즈 (F40)|BMW|1시리즈|2019|hatch|R|bmw1-f40
+BMW 1시리즈 (F70)|BMW|1시리즈|2024|hatch|SR|bmw1-f70`;
 const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
 // 처음 출시 가격 (만원, 그 당시 최상위 트림 풀옵션 기준 대략값). 없는 차는 표시 안 함
 // 새 차를 넣을 때 "키:가격" 하나 추가
@@ -437,7 +447,8 @@ musso-fj:2500 musso-fj-fl:3000 musso-sports:2500 musso-khan:3800 musso-khan-fl:4
 chairman-1:7000 chairman-new:7500 chairman-w:10500 chairman-h:6500 chairman-w-classic:11000
 korando-1:800 korando-kj:2000 korando-c:2900 korando-sports:3000 korando-c300:3200 korando-2023:3300
 casper-ax1:2100 casper-ax1-fl:2300 casper-ev:3200 opirus-gh:4800 opirus-premium:5000 opirus-gh-fl:5200 opirus-gh330:5500
-pride-da:500 pride-jb:1500 pride-ub:1900`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
+pride-da:500 pride-jb:1500 pride-ub:1900
+bmw1-e87:4000 bmw1-e81:3700 bmw1-e82:5800 bmw1-e88:5500 bmw1-1m:8000 bmw1-f20:5500 bmw1-f21:5300 bmw1-f52:3500 bmw1-f40:6400 bmw1-f70:7000`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
 // 만원 → "약 1억 2,000만 원"
 const won=m=>{const e=Math.floor(m/10000),r=m%10000;return "약 "+(e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+" 원"};
 const WEIGHT={C:55,R:30,SR:12,SSR:3},REFUND={C:10,R:20,SR:60,SSR:200},GNAME={C:"커먼",R:"레어",SR:"슈퍼 레어",SSR:"스페셜 레어"};
@@ -497,8 +508,8 @@ $("bfree").onclick=()=>{S.coins+=1000;save();hud();toast("코인 1000개를 충�
 
 // 도감: 나라 칩 → (나라를 고르면) 시리즈 칩, 차는 시리즈별로 묶어서 보여 줌
 // 나라는 브랜드로 정함. 표에 없는 브랜드는 한국으로 침 (외국 차를 넣을 땐 여기에 브랜드를 추가)
-const CTY={KR:"한국"};
-const BRAND_CTY={};
+const CTY={KR:"한국",DE:"독일"};
+const BRAND_CTY={BMW:"DE"};
 CARS.forEach(c=>c.cty=BRAND_CTY[c.brand]||"KR");
 let cty="ALL",ser="ALL";
 const cnt=L=>`${L.filter(c=>S.own[c.id]).length}/${L.length}`;
