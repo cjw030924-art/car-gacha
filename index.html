@@ -148,6 +148,7 @@ dialog.info::backdrop{background:#000b}
       <div class="chips" id="brands"></div>
       <div style="min-width:160px;flex:1;max-width:260px"><div class="bar"><i id="prog"></i></div></div>
     </div>
+    <div class="chips sers" id="makers" hidden></div>
     <div class="chips sers" id="sers" hidden></div>
     <div class="grid" id="grid" style="margin-top:12px"></div>
   </section>
@@ -506,34 +507,41 @@ $("b10").onclick=()=>{if(S.coins<1000)return;S.coins-=1000;const rs=[];for(let i
  showTen(rs);save();hud()};
 $("bfree").onclick=()=>{S.coins+=1000;save();hud();toast("코인 1000개를 충전했어요")};
 
-// 도감: 나라 칩 → (나라를 고르면) 시리즈 칩, 차는 시리즈별로 묶어서 보여 줌
+// 도감: 나라 칩 → 브랜드 칩 → 시리즈 칩, 차는 시리즈별로 묶어서 보여 줌
 // 나라는 브랜드로 정함. 표에 없는 브랜드는 한국으로 침 (외국 차를 넣을 땐 여기에 브랜드를 추가)
 const CTY={KR:"한국",DE:"독일"};
 const BRAND_CTY={BMW:"DE"};
 CARS.forEach(c=>c.cty=BRAND_CTY[c.brand]||"KR");
-let cty="ALL",ser="ALL";
+// 메뉴용 브랜드: 이름이 바뀐 회사는 하나로 묶고, 시리즈는 가장 최근 차의 브랜드를 따름 (에쿠스가 있는 G90 → 제네시스)
+const MAKER={"GM대우":"쉐보레","르노삼성":"르노","르노코리아":"르노","쌍용":"KGM·쌍용","KGM":"KGM·쌍용"};
+{const last={};CARS.forEach(c=>{if(!last[c.series]||c.year>=last[c.series].year)last[c.series]=c});
+ CARS.forEach(c=>c.mk=MAKER[last[c.series].brand]||last[c.series].brand)}
+let cty="ALL",mk="ALL",ser="ALL";
 const cnt=L=>`${L.filter(c=>S.own[c.id]).length}/${L.length}`;
 const slot=c=>{const h=S.own[c.id];return `<button class="slot${h?"":" lock"}" data-car="${c.id}">${pic(c,!h)}
-  <div class="n">${h?esc(c.name):"???"}</div><div class="m"><span style="color:${gc(c.rar)};font-weight:800">${c.rar}</span><span>${h?c.year+"년 · ×"+h:esc(c.series)}</span></div></button>`};
-function dexList(){return CARS.filter(c=>(cty==="ALL"||c.cty===cty)&&(ser==="ALL"||c.series===ser))}
+  <div class="n">${h?esc(c.name):"???"}</div><div class="m"><span style="color:${gc(c.rar)};font-weight:800">${c.rar}</span><span>${h?c.year+"년 · ×"+h:esc(c.mk+" "+c.series)}</span></div></button>`};
+const chip=(attr,k,on,label,L)=>`<button class="chip" aria-pressed="${on}" ${attr}="${esc(k)}">${esc(label)}<small>${cnt(L)}</small></button>`;
+function dexList(){return CARS.filter(c=>(cty==="ALL"||c.cty===cty)&&(mk==="ALL"||c.mk===mk)&&(ser==="ALL"||c.series===ser))}
 function dex(){const own=Object.keys(S.own).length;$("prog").style.width=(own/CARS.length*100)+"%";
  const ctys=[...new Set(CARS.map(c=>c.cty))];
- $("brands").innerHTML=[["ALL","전체"],...ctys.map(k=>[k,CTY[k]||k])].map(([k,n])=>{const L=k==="ALL"?CARS:CARS.filter(c=>c.cty===k);
-  return `<button class="chip" aria-pressed="${k===cty}" data-c="${k}">${esc(n)}<small>${cnt(L)}</small></button>`}).join("");
- // 시리즈 칩은 나라를 골랐을 때만 (목록 순서대로)
- const sers=cty==="ALL"?[]:[...new Set(CARS.filter(c=>c.cty===cty).map(c=>c.series))];
+ $("brands").innerHTML=[["ALL","전체"],...ctys.map(k=>[k,CTY[k]||k])].map(([k,n])=>chip("data-c",k,k===cty,n,k==="ALL"?CARS:CARS.filter(c=>c.cty===k))).join("");
+ // 브랜드 칩은 나라를 골랐을 때, 시리즈 칩은 브랜드를 골랐을 때만 (목록 순서대로)
+ const inC=CARS.filter(c=>c.cty===cty),mks=cty==="ALL"?[]:[...new Set(inC.map(c=>c.mk))];
+ if(!mks.includes(mk))mk="ALL";
+ const inM=inC.filter(c=>c.mk===mk),sers=mk==="ALL"?[]:[...new Set(inM.map(c=>c.series))];
  if(!sers.includes(ser))ser="ALL";
+ $("makers").hidden=!mks.length;
+ $("makers").innerHTML=[["ALL","전체 브랜드"],...mks.map(m=>[m,m])].map(([k,n])=>chip("data-m",k,k===mk,n,k==="ALL"?inC:inC.filter(c=>c.mk===k))).join("");
  $("sers").hidden=!sers.length;
- $("sers").innerHTML=[["ALL","전체 시리즈"],...sers.map(s=>[s,s])].map(([k,n])=>{const L=CARS.filter(c=>c.cty===cty&&(k==="ALL"||c.series===k));
-  return `<button class="chip" aria-pressed="${k===ser}" data-s="${esc(k)}">${esc(n)}<small>${cnt(L)}</small></button>`}).join("");
+ $("sers").innerHTML=[["ALL","전체 시리즈"],...sers.map(s=>[s,s])].map(([k,n])=>chip("data-s",k,k===ser,n,k==="ALL"?inM:inM.filter(c=>c.series===k))).join("");
  const list=dexList();
  if(cty==="ALL"){dexShown=list;$("grid").innerHTML=list.map(slot).join("");return}
- // 나라 안에서는 시리즈마다 제목을 달고 연식 순으로
- const groups=new Map();list.forEach(c=>{if(!groups.has(c.series))groups.set(c.series,[]);groups.get(c.series).push(c)});
+ // 나라 안에서는 시리즈마다 "브랜드 시리즈" 제목을 달고 연식 순으로
+ const groups=new Map();list.forEach(c=>{const g=c.mk+"|"+c.series;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(c)});
  groups.forEach(cs=>cs.sort((a,b)=>a.year-b.year));
  dexShown=[...groups.values()].flat();
- $("grid").innerHTML=[...groups].map(([s,cs])=>`<div class="shead"><b>${esc(s)}</b><span>${esc(cs[0].brand)} · ${cnt(cs)}대</span>${ser==="ALL"&&cs.length>1?`<button class="chip" data-s="${esc(s)}">이 시리즈만</button>`:""}</div>`+
-  cs.map(slot).join("")).join("")}
+ $("grid").innerHTML=[...groups.values()].map(cs=>{const c=cs[0];return `<div class="shead"><b>${esc(c.mk)} ${esc(c.series)}</b><span>${cnt(cs)}대</span>${ser==="ALL"&&cs.length>1?`<button class="chip" data-m="${esc(c.mk)}" data-s="${esc(c.series)}">이 시리즈만</button>`:""}</div>`+
+  cs.map(slot).join("")}).join("")}
 let dexShown=CARS;
 // 도감 상세
 let infoList=[],infoI=0;
@@ -542,15 +550,16 @@ function showInfo(){const c=infoList[infoI],h=S.own[c.id],d=$("info");d.style.se
  d.innerHTML=`<div class="ph">${pic(c,!h)}<button class="x" id="ix" aria-label="닫기">×</button></div><div class="body">
  <span class="grade" style="background:${gc(c.rar)};align-self:flex-start">${c.rar} · ${GNAME[c.rar]}</span>
  <h2>${h?esc(c.name):"???"}</h2>
- ${h?`<dl><dt>브랜드</dt><dd>${esc(c.brand)}</dd><dt>차종</dt><dd>${esc(c.series)}</dd><dt>출시</dt><dd>${c.year}년</dd>${PRICE[c.id]?`<dt>출시 가격</dt><dd>${won(PRICE[c.id])} <span class="cmuted">(풀옵션 기준, 대략)</span></dd>`:""}<dt>형태</dt><dd>${TYPE[c.type]}</dd><dt>보유</dt><dd>${h}대</dd><dt>중복 환급</dt><dd>${REFUND[c.rar]}코인</dd></dl>`
-   :`<p class="meta">아직 뽑지 않은 ${esc(c.series)}예요. 뽑으면 사진과 정보가 열려요.</p>`}
+ ${h?`<dl><dt>브랜드</dt><dd>${esc(c.brand)}</dd><dt>차종</dt><dd>${esc(c.mk+" "+c.series)}</dd><dt>출시</dt><dd>${c.year}년</dd>${PRICE[c.id]?`<dt>출시 가격</dt><dd>${won(PRICE[c.id])} <span class="cmuted">(풀옵션 기준, 대략)</span></dd>`:""}<dt>형태</dt><dd>${TYPE[c.type]}</dd><dt>보유</dt><dd>${h}대</dd><dt>중복 환급</dt><dd>${REFUND[c.rar]}코인</dd></dl>`
+   :`<p class="meta">아직 뽑지 않은 ${esc(c.mk+" "+c.series)}예요. 뽑으면 사진과 정보가 열려요.</p>`}
  <div class="nav"><button class="btn ghost" id="ip" ${infoI?"":"disabled"}>◀ 이전</button><span class="meta" style="align-self:center">${infoI+1} / ${infoList.length}</span><button class="btn ghost" id="in" ${infoI<infoList.length-1?"":"disabled"}>다음 ▶</button></div></div>`;
  $("ix").onclick=()=>d.close();$("ip").onclick=()=>{infoI--;showInfo()};$("in").onclick=()=>{infoI++;showInfo()}}
 $("info").addEventListener("click",e=>{if(e.target.id==="info")e.target.close()});
 document.addEventListener("keydown",e=>{if(!$("info").open)return;if(e.key==="ArrowLeft"&&infoI>0){infoI--;showInfo()}if(e.key==="ArrowRight"&&infoI<infoList.length-1){infoI++;showInfo()}});
-$("grid").onclick=e=>{const s=e.target.closest("[data-s]");if(s){ser=s.dataset.s;dex();return}const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car)};
+$("grid").onclick=e=>{const s=e.target.closest("[data-s]");if(s){mk=s.dataset.m;ser=s.dataset.s;dex();return}const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car)};
 $("stage").onclick=e=>{const b=e.target.closest("[data-car]");if(b)openInfo(b.dataset.car,lastPull,b.dataset.i!=null?+b.dataset.i:0)};
-$("brands").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cty=b.dataset.c;ser="ALL";dex()}};
+$("brands").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cty=b.dataset.c;mk="ALL";ser="ALL";dex()}};
+$("makers").onclick=e=>{const b=e.target.closest("[data-m]");if(b){mk=b.dataset.m;ser="ALL";dex()}};
 $("sers").onclick=e=>{const b=e.target.closest("[data-s]");if(b){ser=b.dataset.s;dex()}};
 function tab(w){for(const k of["draw","dex","rank"]){$("t-"+k).setAttribute("aria-selected",k===w);$("p-"+k).hidden=k!==w}
  if(w==="dex")dex();if(w==="rank"&&window.refreshRank)refreshRank()}
