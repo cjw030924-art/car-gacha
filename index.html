@@ -458,7 +458,17 @@ BMW 5시리즈 (G30)|BMW|5시리즈|2017|sedan|R|bmw5-g30
 BMW M5 (F90)|BMW|5시리즈|2017|sedan|SR|bmw5-m5-f90
 BMW 5시리즈 (G60)|BMW|5시리즈|2023|sedan|R|bmw5-g60
 BMW i5 (G60)|BMW|5시리즈|2023|sedan|SR|bmw5-i5
-BMW M5 (G90)|BMW|5시리즈|2024|sedan|SSR|bmw5-m5-g90`;
+BMW M5 (G90)|BMW|5시리즈|2024|sedan|SSR|bmw5-m5-g90
+BMW 6시리즈 (E24)|BMW|6시리즈|1976|coupe|SR|bmw6-e24
+BMW M635CSi (E24)|BMW|6시리즈|1984|coupe|SSR|bmw6-m635csi
+BMW 6시리즈 쿠페 (E63)|BMW|6시리즈|2003|coupe|C|bmw6-e63
+BMW 6시리즈 컨버터블 (E64)|BMW|6시리즈|2004|coupe|R|bmw6-e64
+BMW M6 (E63)|BMW|6시리즈|2005|coupe|SR|bmw6-m6-e63
+BMW 6시리즈 쿠페 (F13)|BMW|6시리즈|2011|coupe|C|bmw6-f13
+BMW 6시리즈 컨버터블 (F12)|BMW|6시리즈|2011|coupe|R|bmw6-f12
+BMW 6시리즈 그란 쿠페 (F06)|BMW|6시리즈|2012|sedan|R|bmw6-f06
+BMW M6 (F13)|BMW|6시리즈|2012|coupe|SR|bmw6-m6-f13
+BMW 6시리즈 그란 투리스모 (G32)|BMW|6시리즈|2017|hatch|C|bmw6-g32`;
 const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
 // 처음 출시 가격 (만원, 그 당시 최상위 트림 풀옵션 기준 대략값). 없는 차는 표시 안 함
 // 새 차를 넣을 때 "키:가격" 하나 추가
@@ -502,7 +512,7 @@ casper-ax1:2100 casper-ax1-fl:2300 casper-ev:3200 opirus-gh:4800 opirus-premium:
 pride-da:500 pride-jb:1500 pride-ub:1900
 bmw1-e87:4000 bmw1-e81:3700 bmw1-e82:5800 bmw1-e88:5500 bmw1-1m:8000 bmw1-f20:5500 bmw1-f21:5300 bmw1-f52:3500 bmw1-f40:6400 bmw1-f70:7000
 bmw2-f22:7000 bmw2-f23:6800 bmw2-f45:5000 bmw2-f46:5300 bmw2-m2-f87:8000 bmw2-f44:6400 bmw2-g42:7600 bmw2-u06:5800 bmw2-m2-g87:9800 bmw2-f74:6900 bmw2-f78:3800
-bmw3-e21:1500 bmw3-e30:2500 bmw3-m3-e30:5000 bmw3-e36:4500 bmw3-m3-e36:7000 bmw3-e46:6000 bmw3-m3-e46:9500 bmw3-e90:6500 bmw3-m3-e92:10500 bmw3-f30:6800 bmw3-m3-f80:11000 bmw3-g20:7500 bmw3-m3-g80:12500 bmw3-g50:8000 bmw4-f32:7000 bmw4-f33:8000 bmw4-f36:6700 bmw4-m4-f82:11900 bmw4-m4-f83:12800 bmw4-g22:8800 bmw4-g23:9000 bmw4-g26:8800 bmw4-m4-g82:12500 bmw4-m4-g83:13500 bmw5-e12:1500 bmw5-e28:2500 bmw5-m5-e28:6000 bmw5-e34:6000 bmw5-m5-e34:8000 bmw5-e39:8500 bmw5-m5-e39:14000 bmw5-e60:11000 bmw5-m5-e60:16500 bmw5-f10:11000 bmw5-m5-f10:15000 bmw5-g30:9000 bmw5-m5-f90:17000 bmw5-g60:9500 bmw5-i5:13900 bmw5-m5-g90:20500`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
+bmw3-e21:1500 bmw3-e30:2500 bmw3-m3-e30:5000 bmw3-e36:4500 bmw3-m3-e36:7000 bmw3-e46:6000 bmw3-m3-e46:9500 bmw3-e90:6500 bmw3-m3-e92:10500 bmw3-f30:6800 bmw3-m3-f80:11000 bmw3-g20:7500 bmw3-m3-g80:12500 bmw3-g50:8000 bmw4-f32:7000 bmw4-f33:8000 bmw4-f36:6700 bmw4-m4-f82:11900 bmw4-m4-f83:12800 bmw4-g22:8800 bmw4-g23:9000 bmw4-g26:8800 bmw4-m4-g82:12500 bmw4-m4-g83:13500 bmw5-e12:1500 bmw5-e28:2500 bmw5-m5-e28:6000 bmw5-e34:6000 bmw5-m5-e34:8000 bmw5-e39:8500 bmw5-m5-e39:14000 bmw5-e60:11000 bmw5-m5-e60:16500 bmw5-f10:11000 bmw5-m5-f10:15000 bmw5-g30:9000 bmw5-m5-f90:17000 bmw5-g60:9500 bmw5-i5:13900 bmw5-m5-g90:20500 bmw6-e24:3000 bmw6-m635csi:6000 bmw6-e63:13000 bmw6-e64:14000 bmw6-m6-e63:19000 bmw6-f13:13000 bmw6-f12:14000 bmw6-f06:13500 bmw6-m6-f13:19500 bmw6-g32:9000`.trim().split(/\s+/).map(s=>{const[k,v]=s.split(":");return[k,+v]}));
 // 만원 → "약 1억 2,000만 원"
 const won=m=>{const e=Math.floor(m/10000),r=m%10000;return "약 "+(e?e+"억"+(r?" ":""):"")+(r?r.toLocaleString()+"만":"")+" 원"};
 const WEIGHT={C:55,R:30,SR:12,SSR:3},REFUND={C:10,R:20,SR:60,SSR:200},GNAME={C:"커먼",R:"레어",SR:"슈퍼 레어",SSR:"스페셜 레어"};
