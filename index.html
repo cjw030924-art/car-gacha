@@ -354,7 +354,16 @@ GM대우 마티즈 크리에이티브 (M300)|GM대우|스파크|2009|mini|C|spar
 쌍용 뉴 렉스턴 (Y250)|쌍용|렉스턴|2006|suv|C|rexton-y250
 쌍용 렉스턴 W (Y290)|쌍용|렉스턴|2012|suv|C|rexton-w
 쌍용 G4 렉스턴 (Y400)|쌍용|렉스턴|2017|suv|R|rexton-g4
-쌍용 올 뉴 렉스턴 (Y450)|쌍용|렉스턴|2020|suv|SR|rexton-y450`;
+쌍용 올 뉴 렉스턴 (Y450)|쌍용|렉스턴|2020|suv|SR|rexton-y450
+쌍용 토레스 (J100)|쌍용|토레스|2022|suv|R|torres-j100
+KGM 더 뉴 토레스 (J100)|KGM|토레스|2023|suv|R|torres-j100-fl
+KGM 토레스 EVX|KGM|토레스|2023|suv|SR|torres-evx
+KGM 토레스 하이브리드|KGM|토레스|2025|suv|SR|torres-hybrid
+쌍용 티볼리 (X100)|쌍용|티볼리|2015|suv|C|tivoli-x100
+쌍용 티볼리 에어 (X100)|쌍용|티볼리|2016|suv|R|tivoli-air
+쌍용 티볼리 아머 (X100)|쌍용|티볼리|2017|suv|C|tivoli-armour
+쌍용 베리 뉴 티볼리|쌍용|티볼리|2019|suv|R|tivoli-very-new
+KGM 더 뉴 티볼리|KGM|티볼리|2023|suv|R|tivoli-2023`;
 const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
 const WEIGHT={C:55,R:30,SR:12,SSR:3},REFUND={C:10,R:20,SR:60,SSR:200},GNAME={C:"커먼",R:"레어",SR:"슈퍼 레어",SSR:"스페셜 레어"};
 const TYPE={sedan:"세단",suv:"SUV",hatch:"해치백",coupe:"쿠페",truck:"트럭",van:"밴·MPV",mini:"경차"};
