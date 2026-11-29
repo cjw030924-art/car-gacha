@@ -363,7 +363,17 @@ KGM 토레스 하이브리드|KGM|토레스|2025|suv|SR|torres-hybrid
 쌍용 티볼리 에어 (X100)|쌍용|티볼리|2016|suv|R|tivoli-air
 쌍용 티볼리 아머 (X100)|쌍용|티볼리|2017|suv|C|tivoli-armour
 쌍용 베리 뉴 티볼리|쌍용|티볼리|2019|suv|R|tivoli-very-new
-KGM 더 뉴 티볼리|KGM|티볼리|2023|suv|R|tivoli-2023`;
+KGM 더 뉴 티볼리|KGM|티볼리|2023|suv|R|tivoli-2023
+쌍용 무쏘 (FJ)|쌍용|무쏘|1993|suv|R|musso-fj
+쌍용 뉴 무쏘 (FJ)|쌍용|무쏘|1998|suv|C|musso-fj-fl
+쌍용 무쏘 스포츠|쌍용|무쏘|2002|truck|R|musso-sports
+쌍용 렉스턴 스포츠 칸 (Q200)|쌍용|무쏘|2019|truck|R|musso-khan
+쌍용 더 뉴 렉스턴 스포츠 칸 (Q200)|쌍용|무쏘|2022|truck|SR|musso-khan-fl
+쌍용 체어맨|쌍용|체어맨|1997|sedan|SR|chairman-1
+쌍용 뉴 체어맨|쌍용|체어맨|2003|sedan|R|chairman-new
+쌍용 체어맨 W|쌍용|체어맨|2008|sedan|SR|chairman-w
+쌍용 체어맨 H|쌍용|체어맨|2008|sedan|R|chairman-h
+쌍용 체어맨 W 뉴 클래식|쌍용|체어맨|2017|sedan|SSR|chairman-w-classic`;
 const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
 const WEIGHT={C:55,R:30,SR:12,SSR:3},REFUND={C:10,R:20,SR:60,SSR:200},GNAME={C:"커먼",R:"레어",SR:"슈퍼 레어",SSR:"스페셜 레어"};
 const TYPE={sedan:"세단",suv:"SUV",hatch:"해치백",coupe:"쿠페",truck:"트럭",van:"밴·MPV",mini:"경차"};
