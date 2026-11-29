@@ -469,7 +469,8 @@ BMW 6시리즈 컨버터블 (F12)|BMW|6시리즈|2011|coupe|R|bmw6-f12
 BMW 6시리즈 그란 쿠페 (F06)|BMW|6시리즈|2012|sedan|R|bmw6-f06
 BMW M6 (F13)|BMW|6시리즈|2012|coupe|SR|bmw6-m6-f13
 BMW 6시리즈 그란 투리스모 (G32)|BMW|6시리즈|2017|hatch|C|bmw6-g32`;
-const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg"}});
+const IMGV="2"; // 사진을 다시 자르면 숫자를 올려서 브라우저 캐시 무시
+const CARS=RAW.trim().split("\n").map((l,i)=>{const[n,b,se,y,t,r,k]=l.split("|");return{id:k,idx:i,name:n,brand:b,series:se,year:+y,type:t,rar:r,photo:"img/"+k+".jpg?v="+IMGV}});
 // 처음 출시 가격 (만원, 그 당시 최상위 트림 풀옵션 기준 대략값). 없는 차는 표시 안 함
 // 새 차를 넣을 때 "키:가격" 하나 추가
 const PRICE=Object.fromEntries(`avante-j1:900 avante-j2:1200 avante-xd:1500 avante-hd:2000 avante-md:2100 avante-ad:2500 avante-cn7:2900 avante-cn8:3500
