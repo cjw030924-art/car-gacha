@@ -104,6 +104,12 @@ dialog.info::backdrop{background:#000b}
 .rk.top1{color:var(--ssr)}.rk.top2{color:#d7dbe0}.rk.top3{color:#c98a52}
 .rk-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .rk-val{color:var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}.rk-val small{color:var(--muted);font-weight:400}
+/* 맨 위로 버튼: 화면 오른쪽 아래에 따라다님 */
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;width:52px;height:52px;border-radius:50%;border:0;
+ background:var(--line);color:#151515;font:800 22px var(--body);cursor:pointer;box-shadow:0 4px 0 #a8861c,0 8px 20px #0008;
+ opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop:active{transform:translateY(3px);box-shadow:0 1px 0 #a8861c}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.car.in{animation:none}}
 </style>
@@ -154,6 +160,7 @@ dialog.info::backdrop{background:#000b}
 </div>
 <dialog class="info" id="info"></dialog>
 <div class="toast" id="toast"></div>
+<button class="totop" id="totop" aria-label="맨 위로" title="맨 위로" tabindex="-1">▲</button>
 <script>
 // 차 목록: 이름|브랜드|차종 시리즈|연식|형태|등급|키(사진 파일 이름이자 저장 키)
 // 새 차는 맨 아래에 한 줄 추가하고 img/키.jpg 사진을 넣으면 됨
@@ -533,6 +540,11 @@ $("sers").onclick=e=>{const b=e.target.closest("[data-s]");if(b){ser=b.dataset.s
 function tab(w){for(const k of["draw","dex","rank"]){$("t-"+k).setAttribute("aria-selected",k===w);$("p-"+k).hidden=k!==w}
  if(w==="dex")dex();if(w==="rank"&&window.refreshRank)refreshRank()}
 $("t-draw").onclick=()=>tab("draw");$("t-dex").onclick=()=>tab("dex");$("t-rank").onclick=()=>tab("rank");
+
+// 맨 위로: 화면 높이만큼 내려가면 나타남
+{const b=$("totop"),upd=()=>{const on=scrollY>innerHeight*.8;b.classList.toggle("on",on);b.tabIndex=on?0:-1};
+ addEventListener("scroll",upd,{passive:true});upd();
+ b.onclick=()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 
 $("single").innerHTML=`<div class="car">${carSVG(CARS.find(c=>c.type==="sedan"),"#3a3f46")}</div><div class="result"><div class="name">빈 주차칸</div><div class="meta">뽑기 버튼을 눌러 첫 차를 들여보세요</div></div>`;
 hud();
