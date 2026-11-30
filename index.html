@@ -137,6 +137,7 @@ dialog.info::backdrop{background:#000b}
     </div>
     <div class="btns" style="margin-top:14px">
       <button class="btn" id="b1">1회 뽑기 · 100</button>
+      <button class="btn" id="bkr">한국차 1회 · 100</button>
       <button class="btn" id="b10">10연차 · 1000</button>
       <button class="btn ghost" id="bfree">코인 충전 +1000</button>
     </div>
@@ -522,12 +523,13 @@ const pic=(c,lock)=>!lock&&c.photo?`<img src="${c.photo}" alt="${c.name}" loadin
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
 function hud(){$("total").textContent=$("total2").textContent=CARS.length;$("coins").textContent=S.coins.toLocaleString();$("have").textContent=Object.keys(S.own).length;$("pity").textContent=S.pity;
- $("b1").disabled=S.coins<100;$("b10").disabled=S.coins<1000}
+ $("b1").disabled=S.coins<100;$("b10").disabled=S.coins<1000;$("bkr").disabled=S.coins<100}
 
-const HAS=r=>CARS.some(c=>c.rar===r);
-function rollRar(min){if(S.pity>=PITY-1&&HAS("SSR"))return"SSR";let pool=Object.entries(WEIGHT).filter(([r])=>HAS(r)&&(!min||["SR","SSR"].includes(r)));if(!pool.length)pool=Object.entries(WEIGHT).filter(([r])=>HAS(r));
+const HAS=(r,src=CARS)=>src.some(c=>c.rar===r);
+function rollRar(min,src=CARS){const HAS_=r=>HAS(r,src);if(S.pity>=PITY-1&&HAS_("SSR"))return"SSR";let pool=Object.entries(WEIGHT).filter(([r])=>HAS_(r)&&(!min||["SR","SSR"].includes(r)));if(!pool.length)pool=Object.entries(WEIGHT).filter(([r])=>HAS_(r));
  let x=Math.random()*pool.reduce((a,[,w])=>a+w,0);for(const[r,w]of pool){if((x-=w)<0)return r}return"C"}
-function pull(min){const r=rollRar(min);S.pity=r==="SSR"?0:S.pity+1;const list=CARS.filter(c=>c.rar===r),c=list[Math.random()*list.length|0];
+// src: 뽑을 차 목록 (기본 전체, 한국차 뽑기는 한국 차만)
+function pull(min,src=CARS){const r=rollRar(min,src);S.pity=r==="SSR"?0:S.pity+1;const list=src.filter(c=>c.rar===r),c=list[Math.random()*list.length|0];
  const dup=!!S.own[c.id];S.own[c.id]=(S.own[c.id]||0)+1;if(dup)S.coins+=REFUND[r];return{c,dup}}
 
 function showOne({c,dup}){$("ten").hidden=true;const g=gc(c.rar);
@@ -539,6 +541,7 @@ function showTen(rs){$("single").innerHTML="";const t=$("ten");t.hidden=false;la
  t.innerHTML=rs.map(({c,dup},i)=>`<button class="card" data-car="${c.id}" data-i="${i}" style="--g:${gc(c.rar)}">${pic(c)}<div class="g">${c.rar}${dup?"":" · NEW"}</div><div class="n">${esc(c.name)}</div></button>`).join("")}
 
 $("b1").onclick=()=>{if(S.coins<100)return;S.coins-=100;showOne(pull());save();hud()};
+$("bkr").onclick=()=>{if(S.coins<100)return;S.coins-=100;showOne(pull(false,CARS.filter(c=>c.cty==="KR")));save();hud()};
 $("b10").onclick=()=>{if(S.coins<1000)return;S.coins-=1000;const rs=[];for(let i=0;i<10;i++)rs.push(pull());
  if(!rs.some(x=>["SR","SSR"].includes(x.c.rar))){const last=rs.pop();S.own[last.c.id]--;if(!S.own[last.c.id])delete S.own[last.c.id];else S.coins-=REFUND[last.c.rar];S.pity--;rs.push(pull(true))}
  showTen(rs);save();hud()};
